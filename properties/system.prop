@@ -30,6 +30,9 @@ persist.dbg.wfc_avail_ovr=1
 # IWLAN
 persist.vendor.data.iwlan.enable=true
 
+# Media
+media.stagefright.thumbnail.prefer_hw_codecs=true
+
 # Netflix
 ro.netflix.bsp_rev=Q8250-19134-1
 
