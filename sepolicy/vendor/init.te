@@ -7,3 +7,9 @@ allow init vendor_sysfs_battery_supply:file rw_file_perms;
 
 # Bind the app-readable FastRPC shell copy over the vendor DSP image.
 allow init adsprpcd_file:file mounton;
+
+allow init {
+ vendor_configs_file
+ vendor_framework_file
+ vendor_app_file
+}:file mounton;
