@@ -50,8 +50,8 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
         if (ThermalUtils.isServiceEnabled(context)) {
             ThermalUtils.startService(context);
-        ColorService.startService(context);
         }
+        ColorService.startService(context);
         PowerOffAlarmUtils.restore(context);
         RefreshUtils.startService(context);
         VppUtils.startService(context);
