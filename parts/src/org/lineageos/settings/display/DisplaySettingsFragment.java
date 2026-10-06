@@ -16,7 +16,12 @@
 
 package org.lineageos.settings.display;
 
+import android.content.ContentResolver;
+import android.database.ContentObserver;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 
@@ -31,6 +36,15 @@ public class DisplaySettingsFragment extends PreferenceFragment implements
         OnPreferenceChangeListener {
 
     private TwoStatePreference mTrueTonePreference;
+    private TwoStatePreference mSunlightModePreference;
+
+    private final ContentObserver mSunlightSettingsObserver = new ContentObserver(
+            new Handler(Looper.getMainLooper())) {
+        @Override
+        public void onChange(boolean selfChange, Uri uri) {
+            refreshSunlightPreference();
+        }
+    };
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -47,6 +61,49 @@ public class DisplaySettingsFragment extends PreferenceFragment implements
                 getPreferenceScreen().removePreference(mTrueTonePreference);
             }
         }
+
+        mSunlightModePreference = findPreference(SunlightController.KEY_SUNLIGHT_MODE);
+        if (mSunlightModePreference != null) {
+            if (SunlightController.isSupported(getContext())) {
+                mSunlightModePreference.setOnPreferenceChangeListener(this);
+                refreshSunlightPreference();
+            } else {
+                getPreferenceScreen().removePreference(mSunlightModePreference);
+                mSunlightModePreference = null;
+            }
+        }
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (mSunlightModePreference != null) {
+            final ContentResolver resolver = getContext().getContentResolver();
+            resolver.registerContentObserver(
+                    Settings.System.getUriFor(SunlightController.KEY_SUNLIGHT_MODE),
+                    false, mSunlightSettingsObserver, UserHandle.USER_CURRENT);
+            resolver.registerContentObserver(
+                    Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS_MODE),
+                    false, mSunlightSettingsObserver, UserHandle.USER_CURRENT);
+            refreshSunlightPreference();
+        }
+    }
+
+    @Override
+    public void onStop() {
+        if (mSunlightModePreference != null) {
+            getContext().getContentResolver().unregisterContentObserver(mSunlightSettingsObserver);
+        }
+        super.onStop();
+    }
+
+    private void refreshSunlightPreference() {
+        if (mSunlightModePreference == null || getContext() == null) {
+            return;
+        }
+        mSunlightModePreference.setChecked(SunlightController.isEnabled(getContext()));
+        mSunlightModePreference.setEnabled(
+                !SunlightController.isAutoBrightnessEnabled(getContext()));
     }
 
     @Override
@@ -57,6 +114,15 @@ public class DisplaySettingsFragment extends PreferenceFragment implements
                     TrueToneController.KEY_TRUE_TONE, enabled ? 1 : 0,
                     UserHandle.USER_CURRENT);
             return true;
+        }
+        if (SunlightController.KEY_SUNLIGHT_MODE.equals(preference.getKey())) {
+            if (SunlightController.isAutoBrightnessEnabled(getContext())) {
+                return false;
+            }
+            boolean enabled = (boolean) newValue;
+            return Settings.System.putIntForUser(getContext().getContentResolver(),
+                    SunlightController.KEY_SUNLIGHT_MODE, enabled ? 1 : 0,
+                    UserHandle.USER_CURRENT);
         }
         return false;
     }

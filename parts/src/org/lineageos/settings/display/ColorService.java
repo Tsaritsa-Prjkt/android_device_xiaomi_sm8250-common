@@ -18,6 +18,7 @@ import android.database.ContentObserver;
 import android.hardware.display.AmbientDisplayConfiguration;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.os.SystemProperties;
 import android.os.UserHandle;
 import android.provider.Settings;
@@ -35,6 +36,7 @@ public class ColorService extends Service {
     public static final String DISPPARAM_GIR_OFF = "0xf0000000";
 
     public static final String KEY_TRUE_TONE = TrueToneController.KEY_TRUE_TONE;
+    public static final String KEY_SUNLIGHT_MODE = SunlightController.KEY_SUNLIGHT_MODE;
 
     private static final int DEFAULT_COLOR_MODE = SystemProperties.getInt(
             "persist.sys.sf.native_mode", 258);
@@ -55,10 +57,22 @@ public class ColorService extends Service {
 
     private Handler mHandler = new Handler();
     private AmbientDisplayConfiguration mAmbientConfig;
+    private boolean mScreenOn;
     private boolean mIsDozing;
     private int mLastAppliedColorMode = -1;
 
     private TrueToneController mTrueToneController;
+    private SunlightController mSunlightController;
+
+    private final Runnable mGirOffRunnable = ColorService::setGirOff;
+    private final Runnable mRestoreColorModeRunnable = () -> {
+        if (mScreenOn && !mIsDozing) {
+            dlog("Was in AOD, restore color mode");
+            setCurrentColorMode();
+            // Resume monitoring after restoring the normal display mode.
+            mSunlightController.onScreenStateChanged(true, false);
+        }
+    };
 
     private final ContentObserver mSettingObserver = new ContentObserver(mHandler) {
         @Override
@@ -74,23 +88,25 @@ public class ColorService extends Service {
             dlog("onReceive: " + intent.getAction());
             switch (intent.getAction()) {
                 case Intent.ACTION_SCREEN_ON:
+                    mScreenOn = true;
                     if (mIsDozing) {
                         mIsDozing = false;
-                        mHandler.removeCallbacksAndMessages(null);
-                        mHandler.postDelayed(() -> {
-                            dlog("Was in AOD, restore color mode");
-                            setCurrentColorMode();
-                        }, 100);
+                        mHandler.removeCallbacks(mRestoreColorModeRunnable);
+                        mHandler.postDelayed(mRestoreColorModeRunnable, 100);
+                    } else if (!mHandler.hasCallbacks(mRestoreColorModeRunnable)) {
+                        mSunlightController.onScreenStateChanged(true, false);
                     }
                     break;
                 case Intent.ACTION_SCREEN_OFF:
-                    mHandler.removeCallbacksAndMessages(null);
-                    if (!mAmbientConfig.alwaysOnEnabled(UserHandle.USER_CURRENT)) {
+                    mScreenOn = false;
+                    mHandler.removeCallbacks(mRestoreColorModeRunnable);
+                    mHandler.removeCallbacks(mGirOffRunnable);
+                    mIsDozing = mAmbientConfig.alwaysOnEnabled(UserHandle.USER_CURRENT);
+                    mSunlightController.onScreenStateChanged(false, mIsDozing);
+                    if (!mIsDozing) {
                         dlog("AOD is not enabled");
-                        mIsDozing = false;
                         break;
                     }
-                    mIsDozing = true;
                     dlog("Entered AOD, set color mode to standard");
                     DfWrapper.setDisplayFeature(STANDARD_PARAMS);
                     mLastAppliedColorMode = -1;
@@ -105,6 +121,9 @@ public class ColorService extends Service {
         dlog("onCreate");
         mAmbientConfig = new AmbientDisplayConfiguration(this);
         mTrueToneController = new TrueToneController(this, mHandler);
+        mSunlightController = new SunlightController(this, mHandler);
+        final PowerManager powerManager = getSystemService(PowerManager.class);
+        mScreenOn = powerManager != null && powerManager.isInteractive();
         getContentResolver().registerContentObserver(Settings.System.getUriFor(DISPLAY_COLOR_MODE),
                     false, mSettingObserver, UserHandle.USER_CURRENT);
         IntentFilter screenStateFilter = new IntentFilter(Intent.ACTION_SCREEN_ON);
@@ -121,6 +140,7 @@ public class ColorService extends Service {
         }
 
         setCurrentColorMode();
+        mSunlightController.onScreenStateChanged(mScreenOn, mIsDozing);
     }
 
     @Override
@@ -132,6 +152,11 @@ public class ColorService extends Service {
     @Override
     public void onDestroy() {
         dlog("onDestroy");
+        mHandler.removeCallbacks(mRestoreColorModeRunnable);
+        mHandler.removeCallbacks(mGirOffRunnable);
+        if (mSunlightController != null) {
+            mSunlightController.onDestroy();
+        }
         if (mTrueToneController != null) {
             mTrueToneController.onDestroy();
         }
@@ -198,9 +223,10 @@ public class ColorService extends Service {
 
         DfWrapper.setDisplayFeature(params);
 
+        mHandler.removeCallbacks(mGirOffRunnable);
         if (colorMode == 266) {
             setGirOff();
-            mHandler.postDelayed(ColorService::setGirOff, 50);
+            mHandler.postDelayed(mGirOffRunnable, 50);
         }
 
         if (colorMode == 257 || colorMode == 269) {
