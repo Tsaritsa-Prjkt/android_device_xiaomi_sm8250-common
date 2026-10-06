@@ -58,6 +58,7 @@ public class DcDimmingSettingsFragment extends PreferenceFragment implements
             mDcDimmingPreference.setSummary(R.string.dc_dimming_enable_summary_not_supported);
             mDcDimmingPreference.setEnabled(false);
         }
+
         hbmFile = new File(HBM);
     }
 

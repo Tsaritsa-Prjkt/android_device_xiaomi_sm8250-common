@@ -65,6 +65,14 @@
     <!-- Refresh Rate Settings -->
     <string name="refresh_rate_tile_title">Refresh Rate</string>
 
+    <!-- True tone settings -->
+    <string name="screen_true_color_title">True Tone</string>
+    <string name="screen_true_color_summary">Automatically adjust screen colors based on ambient lighting to make them more natural and gentle</string>
+
+    <!--Display settings fragment -->
+    <string name="display_settings_title">Advanced display features</string>
+    <string name="display_settings_summary">True Tone</string>
+
     <!-- Touch Control Settings -->
     <string name="touch_control_title">Touch Control</string>
     <string name="touch_game_mode_title">Enable</string>
