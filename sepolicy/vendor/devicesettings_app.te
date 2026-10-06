@@ -20,6 +20,8 @@ allow devicesettings_app {
   vendor_hal_displayfeature_xiaomi_hwservice
 }:hwservice_manager find;
 
+get_prop(devicesettings_app, vendor_displayfeature_prop)
+
 # Allow devicesettings_app to operate with vendor_sysfs_graphics
 allow devicesettings_app vendor_sysfs_graphics:dir search;
 allow devicesettings_app vendor_sysfs_graphics:file rw_file_perms;
