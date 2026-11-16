@@ -1,6 +1,8 @@
 r_dir_file(system_app, vendor_sysfs_battery_supply)
 
 allow system_app sysfs_thermal:file { rw_file_perms getattr write };
+# Charging mode (XiaomiParts) writes restrict_cur/restrict_chg
+allow system_app vendor_sysfs_battery_supply:file { write };
 allow system_app zygote:unix_stream_socket getopt;
 allow system_app user_profile_data_file:dir read;
 allow system_app sysfs_zram:file { getattr open read };

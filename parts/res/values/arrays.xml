@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2022-2024 VoidUI
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Charging modes -->
+    <string-array name="charging_mode_entries">
+        <item>Slow (~10 W)</item>
+        <item>Medium (~18 W)</item>
+        <item>Full speed</item>
+    </string-array>
+
+    <string-array name="charging_mode_values">
+        <item>slow</item>
+        <item>medium</item>
+        <item>fast</item>
+    </string-array>
+</resources>
