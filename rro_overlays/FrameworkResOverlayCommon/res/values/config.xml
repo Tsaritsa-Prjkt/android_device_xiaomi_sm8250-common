@@ -379,6 +379,12 @@
     <!-- The amount to scale fullscreen snapshots for Overview and snapshot starting windows. -->
     <item name="config_highResTaskSnapshotScale" format="float" type="dimen">0.8</item>
 
+    <!-- Low Power Standby blocks the wakelocks and network access of background apps while
+         the device is idle; Play services push stays allowed. Offer it, but leave it off
+         until it's switched on. -->
+    <bool name="config_lowPowerStandbySupported">true</bool>
+    <bool name="config_lowPowerStandbyEnabledByDefault">false</bool>
+
     <!-- Smart 5G -->
     <bool name="config_supportSmart5G">true</bool>
 
