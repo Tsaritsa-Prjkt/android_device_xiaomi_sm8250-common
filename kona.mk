@@ -439,5 +439,8 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     libwfdaac_vendor
 
+# Wi-Fi Display, we ship our own WfdCommon
+TARGET_PROVIDES_WFD := true
+
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/sm8250-common/sm8250-common-vendor.mk)
