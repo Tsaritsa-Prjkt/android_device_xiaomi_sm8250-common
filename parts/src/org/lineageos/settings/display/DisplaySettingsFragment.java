@@ -56,7 +56,6 @@ public class DisplaySettingsFragment extends PreferenceFragment implements
             Settings.System.putIntForUser(getContext().getContentResolver(),
                     TrueToneController.KEY_TRUE_TONE, enabled ? 1 : 0,
                     UserHandle.USER_CURRENT);
-            DfWrapper.setDisplayFeature(DfWrapper.FEATURE_TRUE_TONE, enabled ? 1 : 0, 0);
             return true;
         }
         return false;
