@@ -55,6 +55,13 @@
     <string name="thermal_gaming">Gaming</string>
     <string name="thermal_streaming">Streaming</string>
 
+    <!-- Power-off alarm -->
+    <string name="power_off_alarm_title">Turn on for alarms</string>
+    <string name="power_off_alarm_summary">If the phone is off, it starts about 2 minutes before your next alarm</string>
+    <string name="power_off_alarm_unavailable">Power-off alarms are unavailable on this device or profile</string>
+    <string name="power_off_alarm_error">Could not turn on power-off alarms</string>
+    <string name="power_off_alarm_cancel_error">The phone may still turn on for the previous alarm</string>
+
     <!-- Refresh Rate Settings -->
     <string name="refresh_rate_tile_title">Refresh Rate</string>
 

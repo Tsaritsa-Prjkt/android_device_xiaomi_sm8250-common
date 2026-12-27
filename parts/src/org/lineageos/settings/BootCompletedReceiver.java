@@ -30,6 +30,7 @@ import android.view.Display.HdrCapabilities;
 import androidx.preference.PreferenceManager;
 
 import org.lineageos.settings.kcal.KcalSettings;
+import org.lineageos.settings.poweroffalarm.PowerOffAlarmUtils;
 import org.lineageos.settings.thermal.ThermalUtils;
 import org.lineageos.settings.display.ColorService;
 import org.lineageos.settings.refreshrate.RefreshUtils;
@@ -51,6 +52,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
             ThermalUtils.startService(context);
         ColorService.startService(context);
         }
+        PowerOffAlarmUtils.restore(context);
         RefreshUtils.startService(context);
         VppUtils.startService(context);
         TouchSamplingUtils.restoreSamplingValue(context);

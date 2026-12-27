@@ -26,10 +26,15 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.ACCESS_SURFACE_FLINGER" />
+    <uses-permission android:name="org.codeaurora.permission.POWER_OFF_ALARM" />
     <!-- Permissions Whitelist -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
     <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <queries>
+        <package android:name="com.qualcomm.qti.poweroffalarm" />
+    </queries>
 
     <application
         android:icon="@mipmap/ic_launcher"
@@ -118,6 +123,52 @@
 	    <meta-data
                 android:name="com.android.settings.summary"
                 android:resource="@string/thermal_summary" />
+        </activity>
+
+        <receiver
+            android:name=".poweroffalarm.PowerOffAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <!-- Also covers cold starts on builds that allow manifest delivery. -->
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".poweroffalarm.PowerOffAlarmService"
+            android:exported="false" />
+
+        <activity
+            android:name=".poweroffalarm.PowerOffAlarmActivity"
+            android:exported="false"
+            android:label="@string/power_off_alarm_title"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.system" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_settings_power_off_alarm" />
+            <meta-data
+                android:name="com.android.settings.icon_tintable"
+                android:value="true" />
+            <meta-data
+                android:name="com.android.settings.order"
+                android:value="-256" />
+            <meta-data
+                android:name="com.android.settings.profile"
+                android:value="primary_profile_only" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/power_off_alarm_summary" />
         </activity>
 
         <service

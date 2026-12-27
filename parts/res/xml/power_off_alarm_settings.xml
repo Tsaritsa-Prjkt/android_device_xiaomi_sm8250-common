@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/power_off_alarm_title">
+
+    <SwitchPreferenceCompat
+        android:key="power_off_alarm"
+        android:title="@string/power_off_alarm_title"
+        android:summary="@string/power_off_alarm_summary"
+        android:defaultValue="false"
+        android:persistent="false"
+        app:layout="@layout/preference_material_switch"
+        app:widgetLayout="@layout/preference_material_switch_widget"
+        app:iconSpaceReserved="false" />
+</PreferenceScreen>
